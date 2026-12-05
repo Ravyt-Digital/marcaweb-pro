@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+const source=readFileSync(new URL('../lib/whatsapp.ts',import.meta.url),'utf8');
+const {proposalWhatsApp}=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(source)).toString('base64'));
+const proposal={name:' João ',business:'Escritório A & B',contact:'teste@example.com',description:'Projeto com iluminação e integração.',projectTypeLabel:'Criação ou reformulação de site'};
+test('orçamento abre o número correto com dados e acentos preservados',()=>{const url=new URL(proposalWhatsApp(proposal));assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/5588996777332');const message=url.searchParams.get('text');for(const value of ['Nome: João','Escritório A & B','teste@example.com','Criação ou reformulação de site','iluminação e integração'])assert.ok(message.includes(value),value);});
+test('parceria tem mensagem própria e não exige empresa',()=>{const url=new URL(proposalWhatsApp({...proposal,kind:'parceria',business:''}));const message=url.searchParams.get('text');assert.match(message,/Quero conversar sobre uma parceria/);assert.match(message,/Sobre a parceria:/);assert.doesNotMatch(message,/Tipo de projeto:|Empresa ou atividade:/);});
+test('segmento e código de indicação acompanham a mensagem',()=>{const url=new URL(proposalWhatsApp({...proposal,segmentLabel:'Arquitetura e interiores',referral:'PARCEIRO_01'}));const message=url.searchParams.get('text');assert.match(message,/Segmento: Arquitetura e interiores/);assert.match(message,/Código de indicação: PARCEIRO_01/);});
+test('texto não declara recebimento ou protocolo antes do envio no aplicativo',()=>{const message=new URL(proposalWhatsApp(proposal)).searchParams.get('text');assert.doesNotMatch(message,/solicitação recebida|protocolo|api\/propostas/i);});

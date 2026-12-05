@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+const importTS=async(path)=>import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync(new URL(path,import.meta.url),'utf8'))).toString('base64'));
+const {calculateEstimate,initialEstimate,estimateSummary,estimateWhatsApp,publicationFor}=await importTS('../lib/site-estimate.ts');
+const complete=(overrides={})=>({...initialEstimate,structure:'1',contact:'whatsapp',materials:'ready',hosting:'own-domain',...overrides});
+test('orçamento simples mantém R$700 e custos de domínio separados',()=>{const r=calculateEstimate(complete());assert.equal(r.total,700);assert.deepEqual(r.pending,[]);assert.ok(r.providerCosts.some(t=>/domínio próprio/.test(t)));});
+test('páginas adicionais e produção de uma página são somadas',()=>{const r=calculateEstimate(complete({structure:'3',materials:'marcaweb',contentPages:1}));assert.equal(r.total,1650);});
+test('produção de várias páginas e integração não escondem análise pendente',()=>{const r=calculateEstimate(complete({structure:'3',contact:'crm',materials:'marcaweb',contentPages:3}));assert.equal(r.total,1650);assert.ok(r.pending.some(t=>/Compatibilidade/.test(t)));assert.ok(r.pending.some(t=>/Textos e imagens/.test(t)));});
+test('blog exige hospedagem compatível, sem opção de hospedagem estática',()=>{const r=calculateEstimate(complete({structure:'blog',hosting:'external'}));assert.equal(r.total,1800);assert.ok(publicationFor(complete({structure:'blog'})).options.every(t=>t.id!=='marcaweb'&&t.id!=='own-domain'));});
+test('escopo personalizado permanece sob orçamento',()=>{const r=calculateEstimate(complete({structure:'custom'}));assert.equal(r.total,0);assert.ok(r.pending.length);});
+test('mensagem usa a marca, o destino correto e preserva acentos',()=>{const s=estimateSummary(complete({brief:'Projetos de João & Filhos'}));const u=new URL(estimateWhatsApp(s));assert.equal(u.hostname,'wa.me');assert.equal(u.pathname,'/5588996777332');assert.match(u.searchParams.get('text'),/MARCA WEB/);assert.match(u.searchParams.get('text'),/João & Filhos/);assert.doesNotMatch(s,/Ravyt|rvt\.bio|ravytdigital/i);});

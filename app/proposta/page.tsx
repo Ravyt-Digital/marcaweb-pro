@@ -1,0 +1,27 @@
+import HomeNavigation from '@/components/HomeNavigation';
+import SiteFooter from '@/components/SiteFooter';
+import {ProposalForm} from '@/components/SalesForms';
+import {findSiteSegment} from '@/lib/site-segments';
+import {isProjectType, quotePath} from '@/lib/services';
+import {pageMetadata} from '@/lib/seo';
+
+export const metadata = {
+  ...pageMetadata(quotePath, 'Solicitar Orçamento | MARCA WEB', 'Solicite orçamento para o site ou portfólio online do seu escritório de arquitetura ou empresa de engenharia.'),
+  robots: {index: false, follow: true},
+};
+
+export default async function ProposalPage({searchParams}: {searchParams: Promise<{projeto?: string; segmento?: string}>}) {
+  const {projeto, segmento} = await searchParams;
+  const segment = findSiteSegment(segmento);
+  const type = isProjectType(projeto) ? projeto : segment ? 'site' : undefined;
+  return <><HomeNavigation /><main className="rv-home" id="conteudo">
+    <section className="rv-section shell rd-split rd-form-page">
+      <div>
+        <h1>Solicite um <em>orçamento</em></h1>
+        <p>Conte quais serviços, projetos ou obras você precisa apresentar no site. Ao continuar, o WhatsApp abre com sua mensagem preenchida para revisão e envio à MARCA WEB.</p>
+        {segment && <p>{segment.briefing}</p>}
+      </div>
+      <ProposalForm initialType={type} segment={segment ? segmento : undefined} />
+    </section>
+  </main><SiteFooter /></>;
+}
