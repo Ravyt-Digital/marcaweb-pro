@@ -8,7 +8,7 @@ Use Node.js 22.13 ou superior. Execute npm ci e npm run types:worker. npm run de
 
 ## Cloudflare Workers Builds
 
-Repositório: ravytdigital/marcaweb-pro. Branch de produção: main. Diretório raiz: /. Comando de build: npm run build. Comando de implantação: npx wrangler deploy --config dist/server/wrangler.json. O build gera o Worker em dist/server e os assets em dist/client.
+Repositório: Ravyt-Digital/marcaweb-pro. Branch de produção: main. Diretório raiz: /. Comando de build: npm run build. Comando de implantação: npx wrangler deploy --config dist/server/wrangler.json. O build gera o Worker em dist/server e os assets em dist/client.
 
 ## Contato
 
@@ -23,3 +23,4 @@ A estrutura comercial foi adaptada de Ravyt-Digital/site-ravytdigital, commit a8
 ## Aplicativo Cloudflare
 
 Worker: `marcaweb-pro`. Conta Cloudflare: Ravyt Digital. URL: https://marcaweb-pro.ravytdigital.workers.dev. O domínio canônico permanece https://marcaweb.pro.
+
