@@ -24,3 +24,5 @@ A estrutura comercial foi adaptada de Ravyt-Digital/site-ravytdigital, commit a8
 
 Worker: `marcaweb-pro`. Conta Cloudflare: Ravyt Digital. URL: https://marcaweb-pro.ravytdigital.workers.dev. O domínio canônico permanece https://marcaweb.pro.
 
+
+Domínio personalizado: `marcaweb.pro`, declarado em `wrangler.jsonc` para preservar a ligação nos próximos builds.

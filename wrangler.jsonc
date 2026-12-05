@@ -12,5 +12,12 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
-  }
+  },
+  "routes": [
+    {
+      "pattern": "marcaweb.pro",
+      "custom_domain": true,
+      "zone_id": "fdc894241c1f8a32487443c85f6092af"
+    }
+  ]
 }
